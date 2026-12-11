@@ -32,6 +32,11 @@ export function linkProblem(value) {
   return null;
 }
 
+// A product with "status": "coming-soon" in data/products.json has its card
+// and its page but cannot be bought or downloaded yet: no buttons, no thanks
+// or download page, and its links may stay empty in store.config.json.
+export const comingSoon = (p) => p.status === "coming-soon";
+
 export function linkFor(config, key) {
   const value = config[key];
   return linkProblem(value) ? null : value;

@@ -9,6 +9,9 @@
       "currency": "USD",
       "buyLinkKey": "STRIPE_PAYMENT_LINK",
       "installerKey": "INSTALLER_URL",
+      "betaCodes": true,
+      "trialNote": "Black Bottom runs as a demo: every control works, but the audio drops out for about a second every 30 seconds.",
+      "moveNote": "Getting a new machine? Open Manage in the plugin and deactivate the old one first.",
       "summary": "A stereo FET-style compressor for drums, bass and vocals. Fast, punchy, and it gets dirty when you push it.",
       "description": "Black Bottom is a stereo FET-style compressor from Bombest Audio. AU, VST3 and AAX for macOS, Apple Silicon and Intel. $29, with a free trial.",
       "image": {
