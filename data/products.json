@@ -176,6 +176,7 @@
       "image": {
         "src": "images/overtone-720.jpg",
         "src2x": "images/overtone-1440.jpg",
+        "social": "images/overtone-social-1200.jpg",
         "width": 720,
         "height": 471,
         "alt": "The Overtone plugin window in Pro view: a transfer curve and a waveform on the left, a bar chart of harmonics H1 to H16 on the right, DRIVE, CEILING, MIX and OUTPUT knobs, curve and oversampling buttons, and the Harmonic Sculptor sliders for H2 to H9 along the bottom."

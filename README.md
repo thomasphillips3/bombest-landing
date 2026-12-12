@@ -35,7 +35,7 @@ To open it: put the notarized installer's URL in `INSTALLER_URL`, set `STORE_OPE
 
 ## Adding a product
 
-Add an entry to `data/products.json` and two images to `site/images/`: `<slug>-720.jpg` and `<slug>-1440.jpg`. The build fails if either is missing.
+Add an entry to `data/products.json` and two images to `site/images/`: `<slug>-720.jpg` and `<slug>-1440.jpg`. The build fails if either is missing. A product can also name a link preview image with `image.social` (1200x630, in `site/images/`); without one the preview uses the 1440 image.
 
 **Links.** Each product has its own pair of keys in `store.config.json` and names them with `buyLinkKey` and `installerKey`:
 

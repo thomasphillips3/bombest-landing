@@ -402,7 +402,8 @@ ${section(
     title: `${p.name} - ${p.kind} | Bombest Audio`,
     description: p.description,
     canonical: `${SITE_URL}${p.slug}/`,
-    image: ctx.assets[p.image.src2x],
+    // The link preview uses the product's social image when it has one.
+    image: ctx.assets[p.image.social ?? p.image.src2x],
     header: storeHeader(ctx),
     body,
   });
@@ -468,6 +469,7 @@ function build(targetName) {
   }
   for (const p of products) {
     for (const k of ["src", "src2x"]) if (!assets[p.image[k]]) throw new Error(`${p.slug}: image ${p.image[k]} is not in site/images`);
+    if (p.image.social && !assets[p.image.social]) throw new Error(`${p.slug}: image ${p.image.social} is not in site/images`);
   }
 
   copyDir("site/static", out);
