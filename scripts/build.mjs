@@ -13,12 +13,13 @@
 //
 // Buy and Download buttons appear only when STORE_OPEN is true in
 // store.config.json and the product's link is set. While the store is closed,
-// every product page says the beta opens soon instead.
+// every product page says the beta opens soon instead. A product marked
+// "status": "coming-soon" never gets them, whatever the store or its links say.
 
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { ROOT, loadStore, linkFor } from "./lib/store.mjs";
+import { ROOT, loadStore, linkFor, comingSoon } from "./lib/store.mjs";
 
 const SITE_URL = "https://www.bombestaudio.com/";
 const HOME_URL = "https://bom.best/";
@@ -56,6 +57,21 @@ function write(file, html) {
 }
 
 const asset = (ctx, rel) => `${ctx.base}${ctx.assets[rel]}`;
+
+// The badge beside the price: "Coming soon", or the stage and version.
+const badgeLabel = (p) => (comingSoon(p) ? "Coming soon" : stageLabel(p));
+// A product has a free trial once it is paid for and out.
+const hasTrial = (p) => p.price > 0 && !comingSoon(p);
+const listNames = (names) => (names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`);
+
+// "Every one has a free trial" while that is true of every product, otherwise
+// it names the ones that do. Empty when none does.
+function trialLine(products) {
+  const names = products.filter(hasTrial).map((p) => p.name);
+  if (!names.length) return "";
+  if (names.length === products.length) return "Every one has a free trial";
+  return `${listNames(names)} ${names.length === 1 ? "has" : "have"} a free trial`;
+}
 
 // --- shared pieces -----------------------------------------------------------
 
@@ -134,6 +150,7 @@ function productImage(ctx, p, sizes) {
 
 function productCard(ctx, p) {
   const page = `${ctx.storeBase}${p.slug}/`;
+  const note = p.cardNote ?? (comingSoon(p) ? "" : "Free trial in the plugin");
   const specs = (p.cardSpecs || [])
     .map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`)
     .join("");
@@ -147,9 +164,9 @@ function productCard(ctx, p) {
             </div>
             <p class="copy">${esc(p.cardSummary || p.summary)}</p>
             ${specs ? `<dl class="specs-grid">${specs}</dl>` : ""}
-            <p class="price-row"><span class="price">${money(p)}</span>${stageLabel(p) ? `<span class="badge">${esc(stageLabel(p))}</span>` : ""}<span class="fine">Free trial in the plugin</span></p>
+            <p class="price-row"><span class="price">${money(p)}</span>${badgeLabel(p) ? `<span class="badge">${esc(badgeLabel(p))}</span>` : ""}${note ? `<span class="fine">${esc(note)}</span>` : ""}</p>
             <div class="actions">
-              <a class="btn" href="${page}">Get ${esc(p.name)}</a>
+              <a class="btn" href="${page}">${comingSoon(p) ? "See" : "Get"} ${esc(p.name)}</a>
               <a class="btn btn-ghost" href="${page}#controls">See the controls</a>
             </div>
           </div>
@@ -160,7 +177,10 @@ function productCard(ctx, p) {
 
 function bomBestHome(ctx, products) {
   const first = products[0];
-  const beta = ctx.open ? `<b>${esc(first.name)}, my first, is out now in beta.</b>` : `<b>${esc(first.name)}, my first, opens in beta soon.</b>`;
+  // About the first product only, and only once it is out. The stage comes
+  // from its data, so this stays true when it leaves beta.
+  const inStage = first?.stage ? ` in ${esc(first.stage.toLowerCase())}` : "";
+  const beta = !first || comingSoon(first) ? "" : ctx.open ? `<b>${esc(first.name)}, my first, is out now${inStage}.</b>` : `<b>${esc(first.name)}, my first, opens${inStage} soon.</b>`;
   const head = header(ctx, {
     homeHref: HOME_URL,
     links: [
@@ -246,13 +266,14 @@ ${unit(
 // --- store pages -------------------------------------------------------------
 
 function storeHome(ctx, products) {
+  const trial = trialLine(products);
   const body = `  <main>
   <section class="hero">
     <div class="wrap">
       <div>
         <p class="eyebrow rise">Bombest Audio plugins</p>
         <h1 class="h1 rise d1"><span>Boutique plugins</span><span>that look good</span><span class="dim">and put in work.</span></h1>
-        <p class="lede rise d2">Plugins I build for funk, hip hop, rap and R&amp;B. Every one has a free trial, so put it on your own mix before you buy.</p>
+        <p class="lede rise d2">Plugins I build for funk, hip hop, rap and R&amp;B.${trial ? ` ${esc(trial)}, so put it on your own mix before you buy.` : ""}</p>
         <div class="actions rise d3">
           <a class="btn" href="#plugins">See the plugins</a>
           <a class="btn btn-ghost" href="${HOME_URL}">Bombest Audio</a>
@@ -272,7 +293,7 @@ ${unit("01", "Plugins", products.map((p) => productCard(ctx, p)).join("\n"))}
   return layout({
     ctx,
     title: "Plugins | Bombest Audio",
-    description: "Boutique audio plugins from Bombest Audio. Every one has a free trial.",
+    description: `Boutique audio plugins from Bombest Audio.${trial ? ` ${trial}.` : ""}`,
     canonical: SITE_URL,
     image: ctx.assets[products[0]?.image.src2x],
     header: storeHeader(ctx),
@@ -283,10 +304,12 @@ ${unit("01", "Plugins", products.map((p) => productCard(ctx, p)).join("\n"))}
 function buyBox(ctx, p) {
   const buy = ctx.open ? linkFor(ctx.config, p.buyLinkKey) : null;
   const trial = ctx.open ? linkFor(ctx.config, p.installerKey) : null;
+  // Coming soon: a plain label and no buttons, even if the links are filled in.
+  if (comingSoon(p)) return `<p class="soon">Coming soon. ${esc(p.name)} isn't out yet.</p>`;
   const buttons = [];
   if (buy) buttons.push(`<a class="btn" href="${esc(buy)}" rel="noopener">Buy for ${money(p)}</a>`);
   if (trial) buttons.push(`<a class="btn btn-ghost" href="${ctx.storeBase}${p.slug}/download/">Download</a>`);
-  const codeNote = buy && p.stage ? `<p class="fine">Beta tester? Click "Add code" at checkout and enter the code I sent you.</p>` : "";
+  const codeNote = buy && p.betaCodes ? `<p class="fine">Beta tester? Click "Add code" at checkout and enter the code I sent you.</p>` : "";
   const dlNote = trial
     ? `<p class="fine">One download for everyone. It plays as a free trial until you unlock it: open ${esc(p.name)}, click Unlock and sign in with the email you bought with.</p>`
     : "";
@@ -333,7 +356,7 @@ ${unit(num, label, `        <div class="unit-body">\n${inner}\n        </div>`)}
         <p class="kicker">${esc(p.kind)}</p>
         <h1>${name}</h1>
         <p class="tag flush">${esc(p.tagline)}</p>
-        <p class="price-row"><span class="price">${money(p)}<small>${esc(p.currency)}</small></span>${stageLabel(p) ? `<span class="badge">${esc(stageLabel(p))}</span>` : ""}</p>
+        <p class="price-row"><span class="price">${money(p)}<small>${esc(p.currency)}</small></span>${badgeLabel(p) ? `<span class="badge">${esc(badgeLabel(p))}</span>` : ""}</p>
           ${buyBox(ctx, p)}
         <p class="fine">${esc(formats.replace(/, (?=[^,]*$)/, " and "))} for macOS, Apple Silicon and Intel. One license covers ${p.seats} computers.</p>
       </div>
@@ -342,7 +365,7 @@ ${unit(num, label, `        <div class="unit-body">\n${inner}\n        </div>`)}
 
 ${section("about", "01", "What it is", `          <div class="prose">\n${p.intro.map((t) => `            <p>${esc(t)}</p>`).join("\n")}\n          </div>`)}
 
-${section("controls", "02", "Controls", `          <p class="section-lede">Everything is on the face. No menus.</p>\n          <dl class="controls">\n${controls}\n          </dl>`)}
+${section("controls", "02", "Controls", `          <p class="section-lede">${esc(p.controlsIntro ?? "Everything is on the face. No menus.")}</p>\n          <dl class="controls">\n${controls}\n          </dl>`)}
 
 ${section("presets", "03", "Presets", `          <p class="section-lede">${esc(p.presetsIntro)}</p>\n          <div class="presets">\n${presets}\n          </div>`)}
 
@@ -350,11 +373,11 @@ ${section(
   "license",
   "04",
   "How the license works",
-  `          <p class="section-lede">No serial keys to copy and paste.</p>
+  `          <p class="section-lede">No serial keys to copy and paste.${comingSoon(p) ? ` This is how it works once ${name} is out.` : ""}</p>
           <ol class="steps">
-            <li><strong>Try it.</strong>Download the free trial and install it. ${name} runs as a demo: every control works, but the audio drops out for about a second every 30 seconds.</li>
+            <li><strong>Try it.</strong>Download the free trial and install it.${p.trialNote ? ` ${esc(p.trialNote)}` : ""}</li>
             <li><strong>Buy it and it unlocks.</strong>Buy from the Unlock button inside the plugin and it unlocks by itself. Buy here, then open ${name}, click Unlock and sign in with the email you paid with.</li>
-            <li><strong>Use it on ${p.seats} computers.</strong>One license covers ${p.seats} computers. On another computer, open ${name}, click Unlock and sign in with your purchase email. Getting a new machine? Open Manage in the plugin and deactivate the old one first.</li>
+            <li><strong>Use it on ${p.seats} computers.</strong>One license covers ${p.seats} computers. On another computer, open ${name}, click Unlock and sign in with your purchase email.${p.moveNote ? ` ${esc(p.moveNote)}` : ""}</li>
           </ol>`
 )}
 
@@ -379,7 +402,8 @@ ${section(
     title: `${p.name} - ${p.kind} | Bombest Audio`,
     description: p.description,
     canonical: `${SITE_URL}${p.slug}/`,
-    image: ctx.assets[p.image.src2x],
+    // The link preview uses the product's social image when it has one.
+    image: ctx.assets[p.image.social ?? p.image.src2x],
     header: storeHeader(ctx),
     body,
   });
@@ -445,6 +469,7 @@ function build(targetName) {
   }
   for (const p of products) {
     for (const k of ["src", "src2x"]) if (!assets[p.image[k]]) throw new Error(`${p.slug}: image ${p.image[k]} is not in site/images`);
+    if (p.image.social && !assets[p.image.social]) throw new Error(`${p.slug}: image ${p.image.social} is not in site/images`);
   }
 
   copyDir("site/static", out);
@@ -455,6 +480,7 @@ function build(targetName) {
   write(path.join(out, "index.html"), storeHome(ctx, products));
   for (const p of products) {
     write(path.join(out, p.slug, "index.html"), productPage(ctx, p));
+    if (comingSoon(p)) continue; // nothing to thank for or download yet
     write(path.join(out, p.slug, "thanks", "index.html"), thanksPage(ctx, p));
     if (linkFor(config, p.installerKey)) write(path.join(out, p.slug, "download", "index.html"), downloadPage(ctx, p));
   }

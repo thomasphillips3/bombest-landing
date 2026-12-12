@@ -9,6 +9,9 @@
       "currency": "USD",
       "buyLinkKey": "STRIPE_PAYMENT_LINK",
       "installerKey": "INSTALLER_URL",
+      "betaCodes": true,
+      "trialNote": "Black Bottom runs as a demo: every control works, but the audio drops out for about a second every 30 seconds.",
+      "moveNote": "Getting a new machine? Open Manage in the plugin and deactivate the old one first.",
       "summary": "A stereo FET-style compressor for drums, bass and vocals. Fast, punchy, and it gets dirty when you push it.",
       "description": "Black Bottom is a stereo FET-style compressor from Bombest Audio. AU, VST3 and AAX for macOS, Apple Silicon and Intel. $29, with a free trial.",
       "image": {
@@ -155,6 +158,269 @@
         [
           "Presets",
           "13, level-matched"
+        ]
+      ]
+    },
+    {
+      "slug": "overtone",
+      "name": "Overtone",
+      "kind": "Harmonic clipper",
+      "status": "coming-soon",
+      "tagline": "See the harmonics. Shape them.",
+      "price": 49,
+      "currency": "USD",
+      "buyLinkKey": "OVERTONE_STRIPE_PAYMENT_LINK",
+      "installerKey": "OVERTONE_INSTALLER_URL",
+      "summary": "A clipper that shows you the harmonics it adds and lets you shape them.",
+      "description": "Overtone is a harmonic clipper from Bombest Audio. It shows the harmonics it adds and lets you shape them. AU, VST3, CLAP, AAX and Standalone for macOS, Apple Silicon and Intel. $49.",
+      "image": {
+        "src": "images/overtone-720.jpg",
+        "src2x": "images/overtone-1440.jpg",
+        "social": "images/overtone-social-1200.jpg",
+        "width": 720,
+        "height": 471,
+        "alt": "The Overtone plugin window in Pro view: a transfer curve and a waveform on the left, a bar chart of harmonics H1 to H16 on the right, DRIVE, CEILING, MIX and OUTPUT knobs, curve and oversampling buttons, and the Harmonic Sculptor sliders for H2 to H9 along the bottom."
+      },
+      "intro": [
+        "Overtone is a clipper that shows you the harmonics it adds and lets you shape them. I made it for drums, bass, vocals, the mix bus and the master. Reach for it when you want to shave peaks or add grit and see exactly what you're adding.",
+        "Simple view is five controls and a harmonic display that never goes away: Drive, Ceiling, Curve, Mix and Output, with a bar for every harmonic from H1 to H16. Push Drive and watch the bars grow. Orange is odd, blue is even, red is aliasing.",
+        "Pro view opens it up. Nine curves, and one of them is yours to draw. A Harmonic Sculptor with a slider each for H2 to H9. Oversampling from 1x to 32x, up to 3 bands, Mid/Side, a true-peak ceiling and auto gain-match. Hit DELTA to hear only what the clipping added.",
+        "The readouts are measured. A probe analyzer runs a test tone through your current settings and shows the exact harmonics they produce, with THD, the odd/even ratio and aliased energy. The transfer curve shows where your input level sits on it, and there's a scope and meters.",
+        "New to clipping? Learn mode has lessons. Each one loads a preset and tells you what to listen for and what to watch."
+      ],
+      "controlsIntro": "Simple view shows the first five. Pro view adds the rest, and the Lab has the curve editor and the multiband page.",
+      "controls": [
+        {
+          "name": "Drive",
+          "range": "0 to 36 dB",
+          "text": "How hard you push into the curve. More drive, more of each wave gets clipped, and every harmonic bar grows."
+        },
+        {
+          "name": "Ceiling",
+          "range": "-12 to 0 dB",
+          "text": "Where the clipped signal tops out."
+        },
+        {
+          "name": "Curve",
+          "range": "Hard / Soft / Tanh / Cubic / Arctan / Sine / Tube / Fold / Custom",
+          "text": "The shape of the clipper. Hard is a sharp corner, Soft rounds it, Tube is lopsided, Fold wraps back, and Custom is the one you draw."
+        },
+        {
+          "name": "Mix",
+          "range": "0 to 100%",
+          "text": "Blends the clipped signal with the dry one."
+        },
+        {
+          "name": "Output",
+          "range": "-12 to +12 dB",
+          "text": "Makeup gain after the clipper."
+        },
+        {
+          "name": "Knee",
+          "range": "0 to 1",
+          "text": "Softens the corner where clipping starts. A softer corner makes fewer high harmonics."
+        },
+        {
+          "name": "Asym",
+          "range": "-0.4 to +0.4",
+          "text": "The odd/even balance. It clips the top of the wave differently from the bottom, and that brings in even harmonics, the 2nd most of all."
+        },
+        {
+          "name": "Trim",
+          "range": "-24 to +24 dB",
+          "text": "Input level before Drive."
+        },
+        {
+          "name": "Tilt",
+          "range": "-6 to +6 dB",
+          "text": "Clips the highs harder or softer than the lows, then restores the balance after the curve."
+        },
+        {
+          "name": "Harmonic Sculptor",
+          "range": "H2 to H9",
+          "text": "One slider per harmonic. Raise H3 and the 3rd bar comes up without touching the others."
+        },
+        {
+          "name": "Oversampling",
+          "range": "1x / 2x / 4x / 8x / 16x / 32x",
+          "text": "Runs the clipper at a higher rate so harmonics can't fold back as aliasing."
+        },
+        {
+          "name": "Phase",
+          "range": "Linear / Minimum",
+          "text": "Linear keeps the filters symmetric and adds latency. Minimum has less latency and some phase shift."
+        },
+        {
+          "name": "Stereo",
+          "range": "L/R / Linked / Mid/Side",
+          "text": "L/R clips each side alone. Linked clips both by the louder one. Mid/Side clips the center and the sides separately."
+        },
+        {
+          "name": "Side Drive",
+          "range": "-12 to +12 dB",
+          "text": "In Mid/Side, drives the sides harder or softer than the center."
+        },
+        {
+          "name": "Bands",
+          "range": "1 / 2 / 3",
+          "text": "Split the clipper by frequency. Each band gets its own drive, ceiling and curve. The crossovers run 40 Hz to 1 kHz and 1 kHz to 12 kHz."
+        },
+        {
+          "name": "True Peak",
+          "range": "Switch",
+          "text": "A final guard so inter-sample peaks stay under the ceiling."
+        },
+        {
+          "name": "Auto Gain",
+          "range": "Switch",
+          "text": "Matches the output loudness to the input so you judge the tone, not the volume."
+        },
+        {
+          "name": "Delta",
+          "range": "Switch",
+          "text": "Plays only what the clipper added."
+        },
+        {
+          "name": "Snapshots",
+          "range": "A / B / C / D",
+          "text": "Four slots to store a setting and flip between them."
+        },
+        {
+          "name": "Probe Tone",
+          "range": "1k / 2k / 5k / 9k",
+          "text": "The test tone the harmonic bars are measured from."
+        }
+      ],
+      "presetsIntro": "30 presets in 8 groups. Every one comes with a note on what it does to the harmonics.",
+      "presets": [
+        {
+          "category": "Start Here",
+          "names": [
+            "Gentle Soft Clip",
+            "Light Tube Lift",
+            "Peak Shave"
+          ]
+        },
+        {
+          "category": "Drums",
+          "names": [
+            "Drum Bus Glue",
+            "Hard Edge",
+            "Snare Crack",
+            "Kick Weight",
+            "Room Mic Squash"
+          ]
+        },
+        {
+          "category": "Bass",
+          "names": [
+            "Sub Harmonics Lift",
+            "Bass Grit",
+            "Octave Up Shadow"
+          ]
+        },
+        {
+          "category": "Vocals",
+          "names": [
+            "Vocal Presence",
+            "Soft Vocal Edge",
+            "Parallel Vocal Heat"
+          ]
+        },
+        {
+          "category": "Mix Bus",
+          "names": [
+            "Tube Warmth",
+            "Mix Bus Soft Clip",
+            "Bus Glue Light",
+            "Center Heat, Sides Clean"
+          ]
+        },
+        {
+          "category": "Mastering",
+          "names": [
+            "Mastering Safe Clip",
+            "Loudness Shave",
+            "Transparent Peak Control"
+          ]
+        },
+        {
+          "category": "Sound Design",
+          "names": [
+            "Odd Only Sculpt",
+            "Fold Chaos",
+            "Even Order Glow",
+            "Harmonic Stack"
+          ]
+        },
+        {
+          "category": "Lessons",
+          "names": [
+            "Lesson 1: What Clipping Is",
+            "Lesson 2: Hard vs Soft",
+            "Lesson 3: Odd vs Even",
+            "Lesson 4: Aliasing at 1x",
+            "Lesson 8: Sculpt One Harmonic"
+          ]
+        }
+      ],
+      "seats": 3,
+      "specs": [
+        [
+          "Type",
+          "Harmonic clipper"
+        ],
+        [
+          "Formats",
+          "AU, VST3, CLAP, AAX, Standalone"
+        ],
+        [
+          "System",
+          "macOS 11 or later, universal (Apple Silicon and Intel)"
+        ],
+        [
+          "Oversampling",
+          "1x to 32x, linear or minimum phase"
+        ],
+        [
+          "Latency",
+          "Depends on oversampling and phase. 174 samples at 8x linear phase, 44.1 kHz."
+        ],
+        [
+          "Presets",
+          "30"
+        ],
+        [
+          "License",
+          "One license, 3 computers."
+        ],
+        [
+          "Version",
+          "0.1.0"
+        ],
+        [
+          "Price",
+          "$49"
+        ]
+      ],
+      "version": "0.1.0",
+      "cardSummary": "A clipper that shows the harmonics it adds, bar by bar, and lets you shape them. Simple view to get going. Pro view for the curves, the Harmonic Sculptor and the bands.",
+      "cardSpecs": [
+        [
+          "Formats",
+          "AU, VST3, CLAP, AAX, Standalone"
+        ],
+        [
+          "System",
+          "macOS 11 or later, universal"
+        ],
+        [
+          "License",
+          "3 computers per license"
+        ],
+        [
+          "Presets",
+          "30"
         ]
       ]
     }
